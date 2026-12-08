@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MarketMate AI — Smart Marketing Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</head>
+<body class="app-body">
+  <div class="sidebar-backdrop hidden" id="sidebar-backdrop"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="brand-lockup">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" />
+          </svg>
+        </div>
+        <div>
+          <span class="brand-name">MarketMate AI</span>
+          <span class="brand-tag">Growth Suite</span>
+        </div>
+      </div>
+      <button type="button" class="mobile-close-btn" id="mobile-close-btn" aria-label="Close menu">&times;</button>
+    </div>
+
+    <div class="sidebar-biz-card">
+      <div class="biz-avatar" id="sidebar-biz-initial">C</div>
+      <div class="biz-meta">
+        <strong id="sidebar-biz-name">Loading...</strong>
+        <span id="sidebar-biz-cat">Small Business</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Primary Navigation">
+      <button type="button" class="nav-item active" data-view="overview">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>Overview</span>
+      </button>
+      <button type="button" class="nav-item" data-view="profile">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Business Profile</span>
+      </button>
+      <button type="button" class="nav-item" data-view="studio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.8H20l-4.9 3.6 1.9 5.8L12 14.6l-5 3.6 1.9-5.8L4 8.8h6.1z"/></svg>
+        <span>AI Content Studio</span>
+      </button>
+      <button type="button" class="nav-item" data-view="planner">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>Campaign Planner</span>
+      </button>
+      <button type="button" class="nav-item" data-view="audience">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Audience Insights</span>
+      </button>
+      <button type="button" class="nav-item" data-view="offers">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+        <span>Smart Offers</span>
+      </button>
+      <button type="button" class="nav-item" data-view="analytics">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>Analytics</span>
+      </button>
+      <button type="button" class="nav-item" data-view="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Settings</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-coach-promo">
+      <div class="promo-badge">WOW FEATURE</div>
+      <h4>AI Marketing Coach</h4>
+      <p>Describe any growth problem and get an instant action plan.</p>
+      <button type="button" class="btn btn-primary btn-full btn-sm" data-view-jump="coach">Open AI Coach</button>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-mini">
+        <span class="user-name">{{ user.name }}</span>
+        <span class="user-email">{{ user.email }}</span>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" id="logout-btn" title="Sign Out">Sign Out</button>
+    </div>
+  </aside>
+
+  <div class="main-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div>
+          <h1 class="page-title" id="page-title">Overview</h1>
+          <p class="page-subtitle" id="page-subtitle">Real-time growth pulse for your small business</p>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <span class="ai-status-pill" id="ai-status-pill">Checking AI...</span>
+        <button type="button" class="btn btn-secondary btn-sm" data-view-jump="studio">+ Generate Content</button>
+        <button type="button" class="btn btn-primary btn-sm" data-view-jump="coach">Ask AI Coach</button>
+      </div>
+    </header>
+
+    <main class="content-area">
+      <!-- 1. OVERVIEW -->
+      <section class="view active" id="view-overview">
+        <div class="kpi-grid" id="overview-kpis"></div>
+
+        <div class="grid-asymmetric">
+          <div class="card chart-card">
+            <div class="card-header">
+              <div>
+                <h3>14-Day Reach &amp; Click Momentum</h3>
+                <p class="muted-text">Simulated demo performance across active local campaigns</p>
+              </div>
+              <span class="pill pill-blue">Demo Performance Data</span>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="overviewTrendChart"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Quick Launchpad</h3>
+                <p class="muted-text">Jump straight into your daily workflow</p>
+              </div>
+            </div>
+            <div class="quick-actions-list">
+              <button type="button" class="quick-action-tile" data-view-jump="studio">
+                <span class="qa-icon qa-purple">✦</span>
+                <div>
+                  <strong>Create Social Caption or Ad</strong>
+                  <small>Instagram, Facebook, multi-language &amp; hashtags</small>
+                </div>
+              </button>
+              <button type="button" class="quick-action-tile" data-view-jump="planner">
+                <span class="qa-icon qa-blue">◈</span>
+                <div>
+                  <strong>Plan a New Campaign</strong>
+                  <small>AI strategy steps tailored to your budget</small>
+                </div>
+              </button>
+              <button type="button" class="quick-action-tile" data-view-jump="offers">
+                <span class="qa-icon qa-purple">%</span>
+                <div>
+                  <strong>Generate Smart Offers</strong>
+                  <small>Combos, coupons &amp; margin-safe discounts</small>
+                </div>
+              </button>
+              <button type="button" class="quick-action-tile" data-view-jump="coach">
+                <span class="qa-icon qa-blue">★</span>
+                <div>
+                  <strong>Ask AI Marketing Coach</strong>
+                  <small>Solve slow hours, low engagement, or ad ROI</small>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2-equal">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Active Campaigns Snapshot</h3>
+                <p class="muted-text">Saved in SQLite</p>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" data-view-jump="planner">Manage All</button>
+            </div>
+            <div id="overview-campaigns-list" class="mini-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>AI Improvement Highlights</h3>
+                <p class="muted-text">Instant optimization check</p>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="overview-run-improve">Run AI Audit</button>
+            </div>
+            <div id="overview-improvements-preview" class="mini-list">
+              <p class="muted-text">Click "Run AI Audit" to analyze your campaigns and uncover conversion opportunities.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. BUSINESS PROFILE -->
+      <section class="view" id="view-profile">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Business Profile &amp; Product Catalog</h3>
+              <p class="muted-text">Every AI feature reads this profile so your marketing sounds unmistakably like your brand.</p>
+            </div>
+            <span class="pill pill-purple" id="profile-saved-badge">Synced to SQLite</span>
+          </div>
+
+          <form id="profile-form" class="stack-form">
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="prof-name">Business Name *</label>
+                <input type="text" id="prof-name" required />
+              </div>
+              <div class="form-group">
+                <label for="prof-category">Category *</label>
+                <input type="text" id="prof-category" required />
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="prof-location">Location</label>
+                <input type="text" id="prof-location" />
+              </div>
+              <div class="form-group">
+                <label for="prof-tone">Default Brand Tone</label>
+                <select id="prof-tone">
+                  <option value="Warm & Cozy">Warm &amp; Cozy</option>
+                  <option value="Playful & Witty">Playful &amp; Witty</option>
+                  <option value="Luxury & Minimal">Luxury &amp; Minimal</option>
+                  <option value="Urgent Promo">Urgent Promo</option>
+                  <option value="Professional">Professional</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="prof-audience">Target Audience</label>
+              <input type="text" id="prof-audience" />
+            </div>
+
+            <div class="form-group">
+              <label for="prof-desc">Business Description</label>
+              <textarea id="prof-desc" rows="3"></textarea>
+            </div>
+
+            <div class="flex-between">
+              <div>
+                <h4 class="section-mini-title" id="prof-showcase-title">The Bidar Craft Studio — Visual Product Catalogue</h4>
+                <p class="muted-text">Bidriware-inspired visual product cards with live price, highlight badges, and custom photo uploads.</p>
+              </div>
+              <span class="pill pill-blue" id="prof-showcase-count">0 Products</span>
+            </div>
+
+            <div id="prof-products-showcase" class="products-showcase-grid"></div>
+
+            <div class="flex-between">
+              <div>
+                <h4 class="section-mini-title">Products &amp; Prices Editor</h4>
+                <p class="muted-text">Edit items, upload custom photos, and use automatically in Content Studio &amp; Smart Offers.</p>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="prof-add-product">+ Add Product</button>
+            </div>
+
+            <div id="prof-products-list" class="products-editor"></div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="prof-save-btn">
+                <span class="btn-text">Save Business Profile</span>
+                <span class="spinner hidden"></span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- 3. AI CONTENT STUDIO -->
+      <section class="view" id="view-studio">
+        <div class="studio-layout">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>AI Content Generator</h3>
+                <p class="muted-text">Create ready-to-publish captions, hashtags, product copy, and ads.</p>
+              </div>
+            </div>
+
+            <form id="studio-form" class="stack-form">
+              <div class="form-group">
+                <label for="studio-type">Content Type</label>
+                <select id="studio-type">
+                  <option value="Social Caption">Instagram / Facebook Caption + Hashtags</option>
+                  <option value="Product Description">Product Description</option>
+                  <option value="Promotional Ad">Promotional Advertisement</option>
+                </select>
+              </div>
+
+              <div class="grid-2">
+                <div class="form-group">
+                  <label for="studio-platform">Platform</label>
+                  <select id="studio-platform">
+                    <option value="Instagram">Instagram</option>
+                    <option value="Facebook">Facebook</option>
+                    <option value="Instagram & Facebook">Instagram &amp; Facebook</option>
+                    <option value="WhatsApp & Local Flyer">WhatsApp &amp; Local Flyer</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="studio-tone">Tone</label>
+                  <select id="studio-tone">
+                    <option value="Warm & Cozy">Warm &amp; Cozy</option>
+                    <option value="Playful & Witty">Playful &amp; Witty</option>
+                    <option value="Luxury & Minimal">Luxury &amp; Minimal</option>
+                    <option value="Urgent Promo">Urgent Promo</option>
+                    <option value="Professional">Professional</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="form-group">
+                  <label for="studio-language">Language</label>
+                  <select id="studio-language">
+                    <option value="English">English</option>
+                    <option value="Spanish">Spanish</option>
+                    <option value="French">French</option>
+                    <option value="Hindi">Hindi</option>
+                    <option value="German">German</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="studio-product-pick">Quick Pick Product</label>
+                  <select id="studio-product-pick">
+                    <option value="">-- Optional: Select from catalog --</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="studio-topic">Product or Campaign Topic *</label>
+                <input type="text" id="studio-topic" required placeholder="e.g. Weekend Butter Croissant 6-Pack pre-order" />
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-full" id="studio-generate-btn">
+                <span class="btn-text">Generate 3 AI Variants</span>
+                <span class="spinner hidden"></span>
+              </button>
+            </form>
+          </div>
+
+          <div class="studio-results-col">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Generated Variants</h3>
+                  <p class="muted-text" id="studio-mode-note">Ready to generate tailored copy for your brand</p>
+                </div>
+              </div>
+              <div id="studio-results" class="variants-grid">
+                <div class="empty-state">Fill out the topic on the left and click <strong>Generate 3 AI Variants</strong>.</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Saved Content Library</h3>
+                  <p class="muted-text">Recent generations stored in SQLite</p>
+                </div>
+              </div>
+              <div id="studio-history" class="history-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. CAMPAIGN PLANNER -->
+      <section class="view" id="view-planner">
+        <div class="studio-layout">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Create Smart Campaign</h3>
+                <p class="muted-text">AI automatically drafts a tactical rollout plan for your budget.</p>
+              </div>
+            </div>
+
+            <form id="campaign-form" class="stack-form">
+              <div class="form-group">
+                <label for="camp-title">Campaign Title *</label>
+                <input type="text" id="camp-title" required placeholder="e.g. Autumn Sourdough & Cider Week" />
+              </div>
+              <div class="form-group">
+                <label for="camp-objective">Objective *</label>
+                <select id="camp-objective">
+                  <option value="Increase Foot Traffic">Increase Foot Traffic</option>
+                  <option value="Boost Online Pre-Orders">Boost Online Pre-Orders</option>
+                  <option value="Launch New Seasonal Product">Launch New Seasonal Product</option>
+                  <option value="Grow Local Brand Awareness">Grow Local Brand Awareness</option>
+                  <option value="Drive Repeat Customer Loyalty">Drive Repeat Customer Loyalty</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="camp-audience">Target Audience *</label>
+                <input type="text" id="camp-audience" required placeholder="e.g. Families & Weekend Brunch Lovers" />
+              </div>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label for="camp-budget">Budget ($ USD)</label>
+                  <input type="number" id="camp-budget" min="0" step="10" value="150" required />
+                </div>
+                <div class="form-group">
+                  <label for="camp-duration">Duration</label>
+                  <input type="text" id="camp-duration" value="14 days" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="camp-platform">Primary Platform</label>
+                <select id="camp-platform">
+                  <option value="Instagram">Instagram</option>
+                  <option value="Facebook">Facebook</option>
+                  <option value="Instagram & Local Flyers">Instagram &amp; Local Flyers</option>
+                  <option value="Google Maps & Search">Google Maps &amp; Search</option>
+                  <option value="WhatsApp & Email">WhatsApp &amp; Email</option>
+                </select>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-full" id="camp-create-btn">
+                <span class="btn-text">Create &amp; Generate Strategy</span>
+                <span class="spinner hidden"></span>
+              </button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Your Marketing Campaigns</h3>
+                <p class="muted-text">Toggle status, inspect AI strategy steps, or delete</p>
+              </div>
+            </div>
+            <div id="campaigns-list" class="campaigns-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. AUDIENCE INSIGHTS / CUSTOMER SEGMENTATION -->
+      <section class="view" id="view-audience">
+        <div class="card mb-20">
+          <div class="card-header">
+            <div>
+              <h3>Customer Segmentation &amp; Persona Matrix</h3>
+              <p class="muted-text">Tailored to your business profile, price points, and local neighborhood.</p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="refresh-segments-btn">
+              <span class="btn-text">Refresh AI Segmentation</span>
+              <span class="spinner hidden"></span>
+            </button>
+          </div>
+          <div id="segments-grid" class="segments-grid"></div>
+        </div>
+      </section>
+
+      <!-- 6. SMART OFFERS -->
+      <section class="view" id="view-offers">
+        <div class="card mb-20">
+          <div class="card-header">
+            <div>
+              <h3>Smart Promotional Offers &amp; Discount Engine</h3>
+              <p class="muted-text">Margin-safe coupons, combos, and promos built from your actual product prices.</p>
+            </div>
+          </div>
+
+          <form id="offers-form" class="offers-toolbar">
+            <div class="form-group">
+              <label for="offer-segment">Target Segment</label>
+              <select id="offer-segment">
+                <option value="Students">Students</option>
+                <option value="Families">Families</option>
+                <option value="Working Professionals">Working Professionals</option>
+                <option value="Local Walk-in Customers">Local Walk-in Customers</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="offer-goal">Promotional Goal</label>
+              <select id="offer-goal">
+                <option value="Increase Average Order Value">Increase Average Order Value</option>
+                <option value="Fill Slow Afternoon Hours">Fill Slow Afternoon Hours</option>
+                <option value="Drive Weekend Pre-Orders">Drive Weekend Pre-Orders</option>
+                <option value="Win Back Repeat Customers">Win Back Repeat Customers</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary" id="offers-generate-btn">
+              <span class="btn-text">Recommend Smart Offers</span>
+              <span class="spinner hidden"></span>
+            </button>
+          </form>
+        </div>
+
+        <div id="offers-grid" class="offers-grid">
+          <div class="empty-state">Select a customer segment and click <strong>Recommend Smart Offers</strong>.</div>
+        </div>
+      </section>
+
+      <!-- 7. ANALYTICS & AI IMPROVEMENTS -->
+      <section class="view" id="view-analytics">
+        <div class="demo-banner">
+          <div>
+            <strong>Demo Analytics Mode:</strong> Metrics below use simulated small-business campaign benchmarks paired with your saved SQLite campaigns so you can explore real-time charts and AI optimization.
+          </div>
+          <span class="pill pill-blue">Simulated + Live Campaigns</span>
+        </div>
+
+        <div class="kpi-grid" id="analytics-kpis"></div>
+
+        <div class="grid-2-equal">
+          <div class="card chart-card">
+            <div class="card-header">
+              <div>
+                <h3>Campaign Sales vs. Budget ($)</h3>
+                <p class="muted-text">Estimated revenue comparison per campaign</p>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="campaignBarChart"></canvas>
+            </div>
+          </div>
+
+          <div class="card chart-card">
+            <div class="card-header">
+              <div>
+                <h3>Engagement &amp; Audience Split</h3>
+                <p class="muted-text">Impressions share across active campaigns</p>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="channelDoughnutChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt-20">
+          <div class="card-header">
+            <div>
+              <h3>AI-Powered Campaign Improvements</h3>
+              <p class="muted-text">Actionable fixes computed from CTR, engagement rate, conversions, and sales</p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="run-improvements-btn">
+              <span class="btn-text">Analyze &amp; Recommend Fixes</span>
+              <span class="spinner hidden"></span>
+            </button>
+          </div>
+          <div id="improvements-panel">
+            <div class="empty-state">Click <strong>Analyze &amp; Recommend Fixes</strong> to run an AI performance audit on your campaigns.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. EXTRA WOW: AI MARKETING COACH -->
+      <section class="view" id="view-coach">
+        <div class="coach-layout">
+          <div class="card coach-sidebar-card">
+            <h3>Starter Prompts</h3>
+            <p class="muted-text">Click any real-world problem or write your own:</p>
+            <div class="prompt-chips">
+              <button type="button" class="prompt-chip" data-prompt="Our Tuesday and Wednesday afternoons between 2 PM and 5 PM are very slow. How can we increase foot traffic without hurting margins?">
+                Slow Tuesday &amp; Wednesday afternoons
+              </button>
+              <button type="button" class="prompt-chip" data-prompt="Our Instagram posts get likes from regulars, but very few new customers click to order. How do we fix this?">
+                Instagram likes aren't turning into orders
+              </button>
+              <button type="button" class="prompt-chip" data-prompt="A large chain cafe opened two blocks away. How should our small business compete on a $150 monthly budget?">
+                Competing with a big chain on $150/mo
+              </button>
+              <button type="button" class="prompt-chip" data-prompt="How do we turn one-time weekend walk-ins into repeat weekly customers?">
+                Turn weekend visitors into weekly regulars
+              </button>
+            </div>
+          </div>
+
+          <div class="card coach-chat-card">
+            <div class="card-header">
+              <div>
+                <h3>AI Marketing Coach</h3>
+                <p class="muted-text">Personalized advice grounded in your Business Profile &amp; active campaigns</p>
+              </div>
+              <span class="pill pill-purple">Actionable Playbooks</span>
+            </div>
+
+            <div class="coach-messages" id="coach-messages"></div>
+
+            <form id="coach-form" class="coach-input-row">
+              <input type="text" id="coach-input" required placeholder="Describe your marketing challenge (e.g., How do I sell more weekend boxes?)" />
+              <button type="submit" class="btn btn-primary" id="coach-send-btn">
+                <span class="btn-text">Get Coach Plan</span>
+                <span class="spinner hidden"></span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. SETTINGS -->
+      <section class="view" id="view-settings">
+        <div class="grid-2-equal">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>AI Engine &amp; Security Status</h3>
+                <p class="muted-text">API keys stay strictly server-side in environment variables</p>
+              </div>
+            </div>
+            <div class="settings-list">
+              <div class="settings-row">
+                <div>
+                  <strong>Gemini API Connection</strong>
+                  <p class="muted-text" id="settings-ai-desc">Checking configuration...</p>
+                </div>
+                <span class="pill" id="settings-ai-badge">Status</span>
+              </div>
+              <div class="settings-row">
+                <div>
+                  <strong>Database Engine</strong>
+                  <p class="muted-text">Local SQLite (`marketmate.db`) with parameterized queries</p>
+                </div>
+                <span class="pill pill-blue">Connected</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Workspace Tools</h3>
+                <p class="muted-text">Manage demo data, onboarding, and exports</p>
+              </div>
+            </div>
+            <div class="settings-actions">
+              <a href="/onboarding" class="btn btn-secondary">Re-run Business Onboarding Wizard</a>
+              <button type="button" class="btn btn-secondary" id="export-json-btn">Export Workspace JSON</button>
+              <button type="button" class="btn btn-danger" id="reset-demo-btn">Reset to Sample Bakery Demo Data</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+</body>
+</html>

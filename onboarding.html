@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MarketMate AI — Business Onboarding</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body class="auth-body">
+  <div class="auth-bg-glow glow-1"></div>
+  <div class="auth-bg-glow glow-2"></div>
+
+  <main class="onboarding-container">
+    <div class="onboarding-top">
+      <div class="brand-lockup">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" />
+          </svg>
+        </div>
+        <div>
+          <span class="brand-name">MarketMate AI</span>
+          <span class="brand-tag">Welcome, {{ user.name }}</span>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-ghost btn-sm" id="prefill-bakery-btn">
+        Prefill Sample Bakery
+      </button>
+    </div>
+
+    <div class="onboarding-card">
+      <div class="stepper">
+        <div class="step-pill active" data-step="1"><span>1</span> Business Identity</div>
+        <div class="step-line"></div>
+        <div class="step-pill" data-step="2"><span>2</span> Products &amp; Prices</div>
+        <div class="step-line"></div>
+        <div class="step-pill" data-step="3"><span>3</span> Audience &amp; Voice</div>
+      </div>
+
+      <div id="ob-error" class="alert alert-error hidden"></div>
+
+      <form id="onboarding-form">
+        <!-- Step 1 -->
+        <div class="ob-step" data-step="1">
+          <h2>Tell MarketMate about your business</h2>
+          <p class="muted-text">Every AI caption, offer, and campaign strategy adapts to these details.</p>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="ob-name">Business Name *</label>
+              <input type="text" id="ob-name" value="{{ profile.business_name or '' }}" placeholder="e.g. Crumb & Crust Artisan Bakery" required />
+            </div>
+            <div class="form-group">
+              <label for="ob-category">Category *</label>
+              <input type="text" id="ob-category" value="{{ profile.category or '' }}" placeholder="e.g. Bakery & Cafe, Salon, Boutique" required />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="ob-location">City / Neighborhood</label>
+              <input type="text" id="ob-location" value="{{ profile.location or '' }}" placeholder="e.g. Portland, OR" />
+            </div>
+            <div class="form-group">
+              <label for="ob-tone">Preferred Brand Tone</label>
+              <select id="ob-tone">
+                <option value="Warm & Cozy">Warm &amp; Cozy</option>
+                <option value="Playful & Witty">Playful &amp; Witty</option>
+                <option value="Luxury & Minimal">Luxury &amp; Minimal</option>
+                <option value="Urgent Promo">Urgent Promo</option>
+                <option value="Professional">Professional</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="ob-actions right">
+            <button type="button" class="btn btn-primary" id="next-1">Continue to Products</button>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="ob-step hidden" data-step="2">
+          <div class="flex-between">
+            <div>
+              <h2>Add your signature products &amp; prices</h2>
+              <p class="muted-text">Used for smart bundle pricing, promo ads, and discount math.</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="add-product-row">+ Add Product</button>
+          </div>
+
+          <div id="ob-products-list" class="products-editor"></div>
+
+          <div class="ob-actions">
+            <button type="button" class="btn btn-ghost" id="prev-2">Back</button>
+            <button type="button" class="btn btn-primary" id="next-2">Continue to Audience</button>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="ob-step hidden" data-step="3">
+          <h2>Who are your ideal customers?</h2>
+          <p class="muted-text">Finish onboarding to unlock your personalized SaaS workspace.</p>
+
+          <div class="form-group">
+            <label for="ob-audience">Target Audience</label>
+            <input type="text" id="ob-audience" value="{{ profile.target_audience or '' }}" placeholder="e.g. Local families, morning commuters, university students" />
+          </div>
+
+          <div class="form-group">
+            <label for="ob-desc">Short Business Description</label>
+            <textarea id="ob-desc" rows="4" placeholder="What makes your shop special?">{{ profile.description or '' }}</textarea>
+          </div>
+
+          <div class="ob-actions">
+            <button type="button" class="btn btn-ghost" id="prev-3">Back</button>
+            <button type="submit" class="btn btn-primary" id="ob-finish-btn">
+              <span class="btn-text">Launch MarketMate Workspace</span>
+              <span class="spinner hidden"></span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    let currentStep = 1;
+    const productsList = document.getElementById("ob-products-list");
+    const errBox = document.getElementById("ob-error");
+
+    function showError(msg) {
+      errBox.textContent = msg;
+      errBox.classList.remove("hidden");
+    }
+
+    function setStep(step) {
+      errBox.classList.add("hidden");
+      currentStep = step;
+      document.querySelectorAll(".ob-step").forEach((el) => {
+        el.classList.toggle("hidden", Number(el.dataset.step) !== step);
+      });
+      document.querySelectorAll(".step-pill").forEach((el) => {
+        const s = Number(el.dataset.step);
+        el.classList.toggle("active", s === step);
+        el.classList.toggle("done", s < step);
+      });
+    }
+
+    function addProductRow(name = "", price = "", highlight = "") {
+      const row = document.createElement("div");
+      row.className = "product-row";
+      row.innerHTML = `
+        <input type="text" class="p-name" placeholder="Product name" value="${String(name).replace(/"/g, "&quot;")}" />
+        <input type="number" class="p-price" step="0.01" min="0" placeholder="Price ($)" value="${price}" />
+        <input type="text" class="p-highlight" placeholder="Key highlight (optional)" value="${String(highlight).replace(/"/g, "&quot;")}" />
+        <button type="button" class="btn-icon-remove" title="Remove">&times;</button>
+      `;
+      row.querySelector(".btn-icon-remove").addEventListener("click", () => row.remove());
+      productsList.appendChild(row);
+    }
+
+    const initialProducts = {{ (profile.products or []) | tojson }};
+    if (initialProducts.length) {
+      initialProducts.forEach((p) => addProductRow(p.name, p.price, p.highlight || ""));
+    } else {
+      addProductRow("", "", "");
+      addProductRow("", "", "");
+    }
+
+    document.getElementById("add-product-row").addEventListener("click", () => addProductRow());
+
+    document.getElementById("prefill-bakery-btn").addEventListener("click", () => {
+      document.getElementById("ob-name").value = "Crumb & Crust Artisan Bakery";
+      document.getElementById("ob-category").value = "Artisan Bakery & Café";
+      document.getElementById("ob-location").value = "Portland, OR";
+      document.getElementById("ob-tone").value = "Warm & Cozy";
+      document.getElementById("ob-audience").value = "Local families, morning commuters, university students, and weekend brunch lovers";
+      document.getElementById("ob-desc").value = "Neighborhood micro-bakery crafting slow-fermented sourdough, laminated French pastries, seasonal fruit galettes, and specialty espresso pairings.";
+      productsList.innerHTML = "";
+      addProductRow("Artisan Country Sourdough Loaf", "8.50", "24-hour cold-fermented crust");
+      addProductRow("Butter Croissant Box (6-pack)", "21.00", "French cultured butter layers");
+      addProductRow("Cardamom Morning Bun", "5.25", "Warm spiced citrus sugar glaze");
+    });
+
+    document.getElementById("next-1").addEventListener("click", () => {
+      if (!document.getElementById("ob-name").value.trim() || !document.getElementById("ob-category").value.trim()) {
+        showError("Please enter both Business Name and Category.");
+        return;
+      }
+      setStep(2);
+    });
+    document.getElementById("prev-2").addEventListener("click", () => setStep(1));
+    document.getElementById("next-2").addEventListener("click", () => setStep(3));
+    document.getElementById("prev-3").addEventListener("click", () => setStep(2));
+
+    document.getElementById("onboarding-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errBox.classList.add("hidden");
+      const btn = document.getElementById("ob-finish-btn");
+      btn.disabled = true;
+      btn.querySelector(".spinner").classList.remove("hidden");
+
+      const products = [];
+      productsList.querySelectorAll(".product-row").forEach((row) => {
+        const name = row.querySelector(".p-name").value.trim();
+        if (name) {
+          products.push({
+            name,
+            price: parseFloat(row.querySelector(".p-price").value || "0") || 0,
+            highlight: row.querySelector(".p-highlight").value.trim(),
+          });
+        }
+      });
+
+      const payload = {
+        business_name: document.getElementById("ob-name").value.trim(),
+        category: document.getElementById("ob-category").value.trim(),
+        location: document.getElementById("ob-location").value.trim(),
+        brand_tone: document.getElementById("ob-tone").value,
+        target_audience: document.getElementById("ob-audience").value.trim(),
+        description: document.getElementById("ob-desc").value.trim(),
+        products,
+      };
+
+      try {
+        const res = await fetch("/api/onboarding", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showError(data.error || "Could not save onboarding.");
+          return;
+        }
+        window.location.href = data.redirect || "/";
+      } catch {
+        showError("Network error while saving onboarding.");
+      } finally {
+        btn.disabled = false;
+        btn.querySelector(".spinner").classList.add("hidden");
+      }
+    });
+  </script>
+</body>
+</html>

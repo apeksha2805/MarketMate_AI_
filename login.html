@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MarketMate AI — Sign In</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body class="auth-body">
+  <div class="auth-bg-glow glow-1"></div>
+  <div class="auth-bg-glow glow-2"></div>
+
+  <main class="auth-shell">
+    <section class="auth-hero">
+      <div class="brand-lockup">
+        <div class="brand-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" />
+          </svg>
+        </div>
+        <div>
+          <span class="brand-name">MarketMate AI</span>
+          <span class="brand-tag">Small Business Growth OS</span>
+        </div>
+      </div>
+
+      <h1 class="auth-headline">
+        Your smart <span class="gradient-text">AI marketing team</span> in one sleek workspace.
+      </h1>
+      <p class="auth-subcopy">
+        Generate scroll-stopping captions, plan local campaigns, segment customers, craft margin-safe offers, and get instant coaching tailored to your shop.
+      </p>
+
+      <div class="hero-preview-card">
+        <div class="preview-header">
+          <span class="pill pill-purple">Live Demo Workspace</span>
+          <span class="muted-text">Crumb &amp; Crust Artisan Bakery</span>
+        </div>
+        <div class="preview-metrics">
+          <div class="preview-stat">
+            <span class="stat-label">Monthly Reach</span>
+            <strong class="stat-val">41.0K</strong>
+            <span class="delta-up">+24.6%</span>
+          </div>
+          <div class="preview-stat">
+            <span class="stat-label">Est. Campaign Sales</span>
+            <strong class="stat-val">$4,644</strong>
+            <span class="delta-up">8.4x ROAS</span>
+          </div>
+          <div class="preview-stat">
+            <span class="stat-label">Top Segment</span>
+            <strong class="stat-val">Families</strong>
+            <span class="pill pill-blue">31% Share</span>
+          </div>
+        </div>
+      </div>
+
+      <ul class="hero-feature-list">
+        <li><span class="dot dot-purple"></span> AI Content Studio with multi-language &amp; tone presets</li>
+        <li><span class="dot dot-blue"></span> Smart Campaign Planner &amp; AI Performance Optimizer</li>
+        <li><span class="dot dot-purple"></span> Interactive AI Marketing Coach for real business problems</li>
+      </ul>
+    </section>
+
+    <section class="auth-card-wrap">
+      <div class="auth-card">
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="auth-tab active" id="tab-login" data-mode="login">Sign In</button>
+          <button type="button" class="auth-tab" id="tab-register" data-mode="register">Create Account</button>
+        </div>
+
+        <div id="auth-error" class="alert alert-error hidden" role="alert"></div>
+
+        <form id="auth-form" class="stack-form">
+          <div id="name-field" class="form-group hidden">
+            <label for="auth-name">Your Name</label>
+            <input type="text" id="auth-name" placeholder="e.g. Maya Lin" autocomplete="name" />
+          </div>
+
+          <div class="form-group">
+            <label for="auth-email">Work Email</label>
+            <input type="email" id="auth-email" required placeholder="you@yourbusiness.com" autocomplete="email" />
+          </div>
+
+          <div class="form-group">
+            <label for="auth-password">Password</label>
+            <input type="password" id="auth-password" required placeholder="Minimum 6 characters" autocomplete="current-password" />
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full" id="auth-submit-btn">
+            <span class="btn-text">Sign In to Dashboard</span>
+            <span class="spinner hidden" aria-hidden="true"></span>
+          </button>
+        </form>
+
+        <div class="auth-divider"><span>or explore immediately</span></div>
+
+        <button type="button" class="btn btn-demo btn-full" id="demo-login-btn">
+          <span>Enter Demo Bakery Workspace</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12h14M12 5l7 7-7 7" />
+          </svg>
+        </button>
+
+        <p class="auth-demo-note">
+          Pre-loaded with <strong>Crumb &amp; Crust Artisan Bakery</strong><br />
+          Demo login: <code>demo@marketmate.ai</code> / <code>bakery2026</code>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let mode = "login";
+    const tabLogin = document.getElementById("tab-login");
+    const tabRegister = document.getElementById("tab-register");
+    const nameField = document.getElementById("name-field");
+    const submitBtn = document.getElementById("auth-submit-btn");
+    const submitText = submitBtn.querySelector(".btn-text");
+    const spinner = submitBtn.querySelector(".spinner");
+    const errorBox = document.getElementById("auth-error");
+    const demoBtn = document.getElementById("demo-login-btn");
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      errorBox.classList.add("hidden");
+      tabLogin.classList.toggle("active", mode === "login");
+      tabRegister.classList.toggle("active", mode === "register");
+      nameField.classList.toggle("hidden", mode === "login");
+      document.getElementById("auth-name").required = mode === "register";
+      submitText.textContent = mode === "login" ? "Sign In to Dashboard" : "Create Account & Onboard";
+    }
+
+    tabLogin.addEventListener("click", () => setMode("login"));
+    tabRegister.addEventListener("click", () => setMode("register"));
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.classList.remove("hidden");
+    }
+
+    document.getElementById("auth-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errorBox.classList.add("hidden");
+      submitBtn.disabled = true;
+      spinner.classList.remove("hidden");
+
+      const payload = {
+        email: document.getElementById("auth-email").value.trim(),
+        password: document.getElementById("auth-password").value,
+      };
+      if (mode === "register") {
+        payload.name = document.getElementById("auth-name").value.trim();
+      }
+
+      try {
+        const res = await fetch(mode === "login" ? "/api/auth/login" : "/api/auth/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showError(data.error || "Authentication failed.");
+          return;
+        }
+        window.location.href = data.redirect || "/";
+      } catch {
+        showError("Network error. Please verify the server is running.");
+      } finally {
+        submitBtn.disabled = false;
+        spinner.classList.add("hidden");
+      }
+    });
+
+    demoBtn.addEventListener("click", async () => {
+      demoBtn.disabled = true;
+      errorBox.classList.add("hidden");
+      try {
+        const res = await fetch("/api/auth/demo", { method: "POST" });
+        const data = await res.json();
+        if (!res.ok) {
+          showError(data.error || "Unable to open demo workspace.");
+          return;
+        }
+        window.location.href = data.redirect || "/";
+      } catch {
+        showError("Unable to reach server.");
+      } finally {
+        demoBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
